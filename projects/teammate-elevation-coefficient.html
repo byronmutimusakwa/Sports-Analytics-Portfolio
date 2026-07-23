@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teammate Elevation Coefficient · Byron's Advanced Sports Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">Byron's <em>Advanced</em> Sports Analytics</div>
+    <nav class="site-nav">
+      <a href="../index.html">Home</a>
+      <a href="../sports/basketball.html" class="active">Basketball</a>
+      <a href="../sports/soccer.html">Soccer</a>
+      <a href="../sports/american-football.html">American Football</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="breadcrumbs"><a href="../index.html">Home</a> / <a href="../sports/basketball.html">Basketball</a> / Teammate Elevation Coefficient</div>
+
+  <section class="hero">
+    <h1>Teammate <em>Elevation</em> Coefficient</h1>
+    <p class="tagline">How much a player raises his teammates — not himself.</p>
+    <p>A basketball analytics project that estimates how much a player raises his teammates' performance, separate from his own individual production, and uses that estimate — combined with a standard adjusted plus-minus baseline — to recommend the best five-man lineup for a specific in-game situation: score margin, clock, who's available.</p>
+    <a class="pill-button" href="https://github.com/byronmutimusakwa/nba-teammate-elevation" target="_blank" rel="noopener noreferrer">View repository</a>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="project-body">
+    <h2>Why this metric</h2>
+    <p>Public NBA analytics already answer "how good is this player, adjusting for the nine other people on the floor" — that's Adjusted Plus-Minus / RAPM, and it's the backbone of RPM, EPM, LEBRON, RAPTOR, and the rest. What's missing from the public toolkit is a clean answer to a narrower question: <strong>when this player shares the floor with a given teammate, does that teammate's own scoring efficiency go up, controlling for everyone else out there?</strong> That's the Teammate Elevation Coefficient, or TEC.</p>
+    <p>TEC is deliberately not another all-in-one player-value stat. It sits next to RAPM and answers a different question — a player can rate below average on RAPM (low usage, middling box score) while rating highly on TEC (everyone plays better next to him), or the reverse: a high-usage scorer whose teammates are no more efficient with him on the floor. This is the piece of the game the box score has never had a good way to credit.</p>
+
+    <h2>How it works</h2>
+    <p>The pipeline starts from play-by-play data broken into "stints" — contiguous stretches of game clock where both teams' five-man lineups stay constant, the standard unit for on/off and RAPM-style analysis. From there:</p>
+    <ul>
+      <li><strong>RAPM</strong> — a ridge regression on player-presence indicators recovers an offensive and defensive rating per player: points contributed or allowed per 100 possessions, adjusting for the other nine players on the floor.</li>
+      <li><strong>TEC</strong> — for each player, regress his points-per-shot-attempt (efficiency, with volume deliberately excluded so a high-usage teammate doesn't look "elevated" by default) against indicators for each teammate who shared the floor with him, controlling for the opposing lineup. The coefficient on "teammate on court" is that teammate's estimated lift. Repeating this for every player gives a full pairwise lift matrix, and each player's TEC is the shrinkage-weighted average of his lift across every teammate he's shared the floor with — weighting down pairs with little shared court time instead of letting small samples produce noisy extremes.</li>
+      <li><strong>Lineup optimizer</strong> — scores every candidate five-man lineup as offense-weighted RAPM plus defense-weighted RAPM plus the sum of pairwise lift across the lineup, with the offense/defense weighting tilting toward whichever the game situation calls for (trailing late vs. protecting a lead). Candidates can also be filtered by positional constraints — minimum guards, forwards, centers — before scoring.</li>
+      <li><strong>Garbage-time filtering</strong> — blowout stretches where the outcome is already decided don't reflect real competitive lineup decisions, so they're dropped before fitting, using a tiered margin-vs-time-remaining table applied to the final period.</li>
+    </ul>
+
+    <h2>Known limitations</h2>
+    <p>Documented honestly, because a metric is only useful if its blind spots are known:</p>
+    <ul>
+      <li><strong>Volume vs. efficiency</strong> — TEC only measures per-shot efficiency lift. It won't capture a teammate who creates more good shots (spacing, better looks) without raising the shooting percentage on the shots already being taken.</li>
+      <li><strong>Multicollinearity between frequent co-stars</strong> — two players who almost always share the floor are hard for ridge regression to tell apart; the true effect can bleed onto whichever one the regularization favors.</li>
+      <li><strong>No causal validation yet</strong> — the strongest test of whether TEC means anything is a natural experiment: does a teammate's efficiency actually drop when a high-TEC player is traded or injured, controlling for opponent? That validation step isn't built yet.</li>
+      <li><strong>Garbage-time filtering is a heuristic</strong>, not a win-probability model, and drops stints as all-or-nothing rather than down-weighting them.</li>
+      <li><strong>Position data is a season-level snapshot</strong>, not game-by-game, so it can miss a midseason positional change.</li>
+    </ul>
+
+    <h2>Try it</h2>
+    <p>The repo includes a synthetic-data demo that runs with no network access and doubles as a validation check — it seeds a league with known "connector" players and confirms the fitted models actually recover them:</p>
+    <p><code>python -m src.cli demo --team T0 --trailing -6 --seconds-remaining 120</code></p>
+    <p>Full setup, real-data instructions, and the test suite are in the <a href="https://github.com/byronmutimusakwa/nba-teammate-elevation" target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Built by Byron Mutimusakwa · <a href="https://github.com/byronmutimusakwa" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
