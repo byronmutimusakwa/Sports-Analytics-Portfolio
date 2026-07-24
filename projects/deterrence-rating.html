@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deterrence Rating · Byron's Advanced Sports Analytics</title>
+<meta name="description" content="A soccer metric for how much a defender suppresses attacking threat without touching the ball, validated against the 2018 World Cup." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ad5240'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='36' fill='%23f7f0e3' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">Byron's <em>Advanced</em> Sports Analytics</div>
+    <nav class="site-nav">
+      <a href="../index.html">Home</a>
+      <a href="../sports/basketball.html">Basketball</a>
+      <a href="../sports/soccer.html" class="active">Soccer</a>
+      <a href="../sports/american-football.html">American Football</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="breadcrumbs"><a href="../index.html">Home</a> / <a href="../sports/soccer.html">Soccer</a> / Deterrence Rating</div>
+
+  <section class="hero">
+    <h1>Deterrence <em>Rating</em></h1>
+    <p class="tagline">Defending, without ever touching the ball.</p>
+    <p>A soccer analytics project that measures how much a defender suppresses an attacker's threat without making contact, degrading shot quality and forcing turnovers through positioning and pressure alone, rather than tackles or interceptions. The working title while I was building it was "Subjective Defensive Pressure," which is still the plainest way to describe the question it's trying to answer.</p>
+    <a class="pill-button" href="https://github.com/byronmutimusakwa/soccer-deterrence-rating" target="_blank" rel="noopener noreferrer">View repository</a>
+    <ul class="tag-row">
+      <li>Python</li>
+      <li>statsbombpy</li>
+      <li>pandas</li>
+      <li>NumPy</li>
+      <li>scikit-learn</li>
+      <li>SciPy</li>
+      <li>pytest</li>
+    </ul>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="project-body">
+    <h2>Why this metric</h2>
+    <p>The idea started with a specific situation: a defender protecting a yellow card, or closing out a lead late in a game where conceding a foul is costly, who still has to defend effectively when a tackle is off the table. Every mainstream public defensive stat, tackles, interceptions, blocks, duels won, requires contact with the ball or the attacker to register at all, so none of them can answer how good a player is at defending without touching anyone.</p>
+    <p>There's work adjacent to this. StatsBomb's Pressures and PPDA count engagement without checking whether it worked; Analytics FC's Pass and Shot Prevention models quantify what a defender denies rather than won; academic "defensive disruption" models measure how a defender's positioning degrades the attacking team's shape. Deterrence Rating combines a piece none of those do on their own, attributing a specific outcome, a worse shot or a forced turnover, to a specific defender's off-ball positioning, isolated from that defender's own on-ball actions.</p>
+    <p>It's deliberately not a replacement for tackle or interception stats. It sits next to them and answers a different question: a player can rate low on Deterrence Rating (he relies on committing to tackles) while rating high on conventional defensive stats, or the reverse, a covering, non-committal defender who rarely tackles but consistently forces bad decisions. The metric's <code>non_contact_share</code> makes that split explicit per player.</p>
+
+    <h2>How it works</h2>
+    <p>The pipeline runs on StatsBomb's free open event data (or a synthetic league for testing) and combines four models:</p>
+    <ul>
+      <li><strong>Shot Suppression Value</strong>, a logistic regression of goal outcome on shot distance, shot angle, and nearest-defender distance, using each shot's freeze frame. For every shot, it compares the actual nearest-defender distance against an "uncontested" reference distance to isolate how much that specific defender's proximity degraded that specific shot.</li>
+      <li><strong>Pressure Disruption Value</strong>, credit for a pressure event that precedes a breakdown in the opponent's possession (a miscontrol, an incomplete pass, a forced bad shot), as long as the defender didn't also win the ball outright on the same event. That exclusion keeps the value additive to conventional stats instead of double-counting them.</li>
+      <li><strong>An Expected Threat grid</strong>, a zone-based Markov model fit from every real pass, carry, and shot in the sample, giving every other model a shared "value of possession here" surface to price actions against.</li>
+      <li><strong>Contact-Defense Value</strong>, tackles, interceptions, and blocks priced in that same Expected Threat currency instead of raw counts, so they're finally comparable to the non-contact numbers above them.</li>
+    </ul>
+    <p>Deterrence Rating itself is Shot Suppression Value plus Pressure Disruption Value per 90 minutes, the non-contact total. Contact value is kept as a separate contrast term used to compute <code>non_contact_share</code>, what fraction of a player's total defensive value never touched the ball or the attacker.</p>
+
+    <h2>Validated against real data</h2>
+    <p>Run end to end against all 64 matches of the 2018 World Cup: 1,706 shots, 23,461 pressures, 607 players. Two checks stood out:</p>
+    <ul>
+      <li>The shot model recovered the correct signs on real outcomes, not just the synthetic data it was built and tested on: farther shots are harder, a wider angle is easier, and a closer defender suppresses scoring probability. The sample's real goal conversion rate, 10.7%, lines up with published baselines.</li>
+      <li>The leaderboard passed an eye test. The top 5 by Shot Suppression Value, Jan Vertonghen, Mário Fernandes, Axel Witsel, Harry Maguire, and John Stones, are all recognized centre-backs from that tournament. Top Pressure Disruption Value included N'Golo Kanté, Paul Pogba, and Antoine Griezmann, the spine of the France press that won the tournament; Kanté in particular has a real-world reputation for winning the ball back without over-committing to tackles.</li>
+    </ul>
+    <p>Across qualified players, <code>non_contact_share</code> ranged from 0.74 to 1.00. The single lowest value belonged to Diego Godín, a centre-back whose reputation is built on physical duels and last-ditch tackling rather than positioning, exactly the kind of player the metric is supposed to flag as more contact-reliant than his peers.</p>
+
+    <h2>Known limitations</h2>
+    <p>Documented honestly, because a metric is only useful if its blind spots are known:</p>
+    <ul>
+      <li><strong>The three components are combined with naive 1:1:1 weighting</strong>, not a calibrated one. They're in the same units now, which makes summing them defensible, but there's no evidence yet that one unit of Shot Suppression Value should count the same toward winning matches as one unit of Contact-Defense Value.</li>
+      <li><strong>The Expected Threat grid is fit on the whole competition, not held out</strong>, so the contact-value numbers are somewhat in-sample; this matters less for a competition-wide leaderboard than it would for single-match analysis.</li>
+      <li><strong>Nearest-defender attribution can misattribute causation.</strong> A shot taken under pressure from defender X might have been just as bad against no defender at all, and the model can't fully separate a defender's real effect from a shot that was always going to be low quality.</li>
+      <li><strong>No path-deviation component yet.</strong> The original idea included crediting a defender for steering an attacker away from central channels, not just degrading the eventual shot. That needs tracking data this event-only build doesn't have.</li>
+      <li><strong>Ground-truth validation is still synthetic-only for the underlying models.</strong> The World Cup run is a strong real-world eye test, recognizable names landing in the right spots, but it isn't the same as checking Deterrence Rating against an independently verified list of elite deterrent defenders.</li>
+    </ul>
+
+    <h2>Try it</h2>
+    <p>The repo includes a synthetic-data demo that runs with no network access and doubles as a validation check; it seeds a league with defenders known to suppress shot quality and force turnovers at roughly twice an average rate, then confirms the fitted models actually recover them:</p>
+    <p><code>python -m src.cli demo</code></p>
+    <p>Full setup, the real-data command against StatsBomb's free open data, and the test suite (30 tests, all passing) are in the <a href="https://github.com/byronmutimusakwa/soccer-deterrence-rating" target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Built by Byron Mutimusakwa · <a href="https://github.com/byronmutimusakwa" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
