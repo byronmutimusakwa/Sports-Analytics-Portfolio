@@ -4,7 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Byron's Advanced Sports Analytics</title>
-<meta name="description" content="Advanced sports analytics projects that credit the contributors box scores leave out — coaching, medical, and support staff, not just the players on the stat sheet." />
+<meta name="description" content="Advanced sports analytics projects that credit the contributors box scores leave out, coaching, medical, and support staff, not just the players on the stat sheet." />
+<meta property="og:title" content="Byron's Advanced Sports Analytics" />
+<meta property="og:description" content="Advanced sports analytics projects that credit the contributors box scores leave out." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ad5240'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='36' fill='%23f7f0e3' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -20,6 +25,7 @@
       <a href="sports/basketball.html">Basketball</a>
       <a href="sports/soccer.html">Soccer</a>
       <a href="sports/american-football.html">American Football</a>
+      <a href="#contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -27,11 +33,26 @@
 <main class="wrap">
 
   <section class="hero">
-    <h1>I'm not just passionate about<br />data analytics — I'm passionate<br />about <em>advanced sports analytics</em>.</h1>
+    <h1>I'm not just passionate about<br />data analytics. I'm passionate<br />about <em>advanced sports analytics</em>.</h1>
     <p class="tagline">The box score only tells part of the story.</p>
-    <p>Every result on a scoreboard is the output of a whole system of people, most of whom never show up in a stat line: the coaching staff drawing up the scheme, the medics keeping a player on the floor, the chefs fueling a team through an 82-game grind. My work here is about building metrics that surface that kind of contribution — the parts of the game that get someone else the credit, or no credit at all.</p>
+    <p>Every result on a scoreboard comes from a whole system of people, most of whom never show up in a stat line: the coaching staff drawing up the scheme, the medics keeping a player on the floor, the chefs fueling a team through an 82-game grind. That's what I'm trying to measure with these projects, the parts of the game that get someone else the credit, or no credit at all.</p>
     <p class="muted">This is a running collection of projects, one sport at a time. Basketball is where I've started; soccer and American football are next.</p>
   </section>
+
+  <div class="fact-strip">
+    <div>
+      <p class="fact-num">1</p>
+      <p class="fact-label">project shipped</p>
+    </div>
+    <div>
+      <p class="fact-num">17</p>
+      <p class="fact-label">tests passing</p>
+    </div>
+    <div>
+      <p class="fact-num">3</p>
+      <p class="fact-label">sports on the roadmap</p>
+    </div>
+  </div>
 
   <hr class="divider" />
 
@@ -43,20 +64,48 @@
       <a class="card" href="sports/basketball.html">
         <div class="card-eyebrow">1 project</div>
         <h3>Basketball</h3>
-        <p>Teammate Elevation Coefficient — measuring who makes their teammates better, separate from their own box score.</p>
+        <p>Teammate Elevation Coefficient, measuring who makes their teammates better, separate from their own box score.</p>
       </a>
 
       <div class="card coming-soon">
         <div class="card-eyebrow">Coming soon</div>
         <h3>Soccer</h3>
-        <p>No studies published yet — this section is next up.</p>
+        <p>No studies published yet; this section is next up.</p>
       </div>
 
       <div class="card coming-soon">
         <div class="card-eyebrow">Coming soon</div>
         <h3>American Football</h3>
-        <p>No studies published yet — this section is next up.</p>
+        <p>No studies published yet; this section is next up.</p>
       </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="about" id="about">
+    <h2 class="section-title">Approach</h2>
+    <p class="section-lede">Every project here follows the same standard.</p>
+    <p>Real methodology, honestly documented limitations, and code you can actually run, not just a headline stat. Each write-up covers how the metric is built, why it's built that way, and where it still falls short, alongside the repository behind it.</p>
+    <ul class="tag-row">
+      <li>Python</li>
+      <li>pandas</li>
+      <li>NumPy</li>
+      <li>scikit-learn</li>
+      <li>SciPy</li>
+      <li>pytest</li>
+      <li>nba_api</li>
+    </ul>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="contact-section" id="contact">
+    <h2 class="section-title">Get in touch</h2>
+    <p class="section-lede">Have a role, a dataset, or a question about the methodology? I'd like to hear from you.</p>
+    <div class="contact-buttons">
+      <a class="contact-button" href="mailto:byronmutimusakwa@yahoo.com">byronmutimusakwa@yahoo.com</a>
+      <a class="contact-button" href="https://github.com/byronmutimusakwa" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
   </section>
 

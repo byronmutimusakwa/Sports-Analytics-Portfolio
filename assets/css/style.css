@@ -11,6 +11,18 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #211c17;
+    --bg-soft: #2a231d;
+    --text: #f2e9db;
+    --text-secondary: #a4988a;
+    --accent: #dd8871;
+    --accent-soft: #6e4338;
+    --border: #3c332a;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -166,7 +178,7 @@ h2.section-title {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 20px;
-  padding-bottom: 64px;
+  padding-bottom: 24px;
 }
 
 .card {
@@ -258,6 +270,86 @@ table.limits th {
   color: var(--text-secondary);
   font-size: 0.75rem;
   text-transform: uppercase;
+}
+
+/* Tag chips (skills / tools) */
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-row li {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: var(--bg-soft);
+}
+
+/* Quick facts */
+
+.fact-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  padding: 28px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 32px 0;
+}
+
+.fact-strip .fact-num {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  color: var(--accent);
+  margin: 0;
+}
+
+.fact-strip .fact-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 2px 0 0;
+}
+
+/* About / contact */
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.contact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.contact-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.contact-button:hover {
+  background: var(--accent);
+  color: var(--bg);
+  text-decoration: none;
 }
 
 /* Pill button */
